@@ -1,1 +1,1 @@
-filename,is_external,has_nrp_frame,exif_present,camera_model,date_taken,width,height,tag_textured,tag_cuts_structure,mask_anchor,mask_cx_norm,mask_cy_norm,sd_prompt,notes
+filename,is_external,exif_present,camera_model,date_taken,width,height,tag_textured,tag_cuts_structure,mask_anchor,mask_cx_norm,mask_cy_norm,sd_prompt,notes

@@ -1,4 +1,4 @@
-# CPMK 4 Image Inpainting project (NRP 5054241014)
+# Image inpainting experiment project
 # Python 3.10–3.12 is recommended (Python 3.14 may not have compatible torch/diffusers wheels yet).
 # Install: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 

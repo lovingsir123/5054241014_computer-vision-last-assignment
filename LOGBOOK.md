@@ -1,9 +1,6 @@
 # PROGRESS LOGBOOK
 
-> Record entries periodically and honestly based on actual work. Make incremental commits (not a single commit at the end) so that the progression is visible. Do not fabricate activities that were not performed. The Attempt Order column tracks the chronological sequence of genuine attempts; add rows as needed.
-
-**Student ID (NRP):** `5054241014`  
-**Track:** Track I — Image Inpainting
+> Record entries periodically and honestly based on actual work. Make incremental commits (not a single commit at the end) so progression is visible. Do not fabricate activities that were not performed. The Attempt Order column tracks the chronological sequence of genuine attempts; add rows as needed.
 
 | Date | Attempt Order | What Was Attempted | Brief Result | Next Decision | Commit/Ref |
 |---|---|---:|---|---|---|
@@ -24,4 +21,4 @@
 
 ## Final Reflection
 
-`[TODO: write a brief reflection after all experiments and the demo are complete]`
+`[TODO: write a brief reflection after all experiments are complete]`

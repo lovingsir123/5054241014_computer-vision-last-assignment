@@ -1,8 +1,7 @@
 # PRE-EXPERIMENT HYPOTHESIS
 
-> **IMPORTANT:** Complete every `[TODO]` section **BEFORE** running Section 3 (inpainting) of `5054241014_computer-vision-last-assignment.ipynb`. After completing the file, run `git add HYPOTHESIS.md && git commit -m "docs: complete pre-experiment hypothesis"` as time evidence. Do not modify the hypothesis after experiments begin; add the hypothesis-versus-results comparison at the end or in a separate document.
+> Complete every `[TODO]` section **BEFORE** running Section 3 (inpainting) of `inpainting_experiment.ipynb`. After completing the file, run `git add HYPOTHESIS.md && git commit -m "docs: complete pre-experiment hypothesis"` as time evidence. Do not modify the hypothesis after experiments begin; add hypothesis-versus-results comparison at the end or in a separate document.
 
-**Student ID (NRP):** `5054241014`  
 **Date completed:** `[TODO]`  
 **Hypothesis commit hash:** `[TODO]`
 
@@ -52,19 +51,9 @@ Write your prediction (which quantitative metric should be superior and its theo
 
 ---
 
-## 4. Predicted Blind Survey Results
+## 4. Hypothesis versus Results Comparison (Completed After Experiments)
 
-| Question | Your prediction |
-|---|---|
-| Method most frequently selected by respondents | `[TODO]` |
-| Expected dominant visual reasons (seam, blur, hallucination, etc.) | `[TODO]` |
-| Is the survey ranking expected to match the LPIPS ranking? | `[TODO]` |
-
----
-
-## 5. Hypothesis versus Results Comparison (Completed After Experiments)
-
-> **Complete only after Sections 3–6 of `5054241014_computer-vision-last-assignment.ipynb` are finished.** Do not modify Sections 1–4.
+> Complete only after Sections 3–6 of `inpainting_experiment.ipynb` are finished. Do not modify Sections 1–3.
 
 | Hypothesis | Actual result | Consistent / inconsistent | Explanation |
 |---|---|---|---|
