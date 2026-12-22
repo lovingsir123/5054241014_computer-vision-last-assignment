@@ -1,0 +1,38 @@
+# CPMK 4 Image Inpainting project (NRP 5054241014)
+# Python 3.10–3.12 is recommended (Python 3.14 may not have compatible torch/diffusers wheels yet).
+# Install: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+numpy>=1.24,<3
+pillow>=10.0
+pillow-heif>=0.16
+opencv-python-headless>=4.8
+scikit-image>=0.22
+scipy>=1.10
+pandas>=2.0
+matplotlib>=3.7
+psutil>=5.9
+
+# Deep learning and diffusion
+torch>=2.1
+torchvision>=0.16
+diffusers>=0.27
+transformers>=4.38
+accelerate>=0.27
+safetensors>=0.4
+huggingface_hub>=0.23
+
+# Perceptual metrics
+lpips>=0.1.4
+
+# LaMa: the wrapper uses simple-lama-inpainting when compatible and automatically
+# falls back to the TorchScript weights/big-lama.pt file (downloaded with
+# `python run_all.py --download-models --lama-only`).
+# On Python 3.14 the simple-lama-inpainting package fails metadata generation,
+# so it is not installed by default; on Python 3.10–3.12 you may try:
+#   pip install simple-lama-inpainting>=0.1.2
+# simple-lama-inpainting>=0.1.2
+
+# Jupyter and notebook validation
+nbformat>=5.9
+jupyterlab>=4.0
+ipykernel>=6.25
