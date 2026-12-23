@@ -1,6 +1,6 @@
 # PROGRESS LOGBOOK
 
-> Record entries periodically and honestly based on actual work. Make incremental commits (not a single commit at the end) so progression is visible. Do not fabricate activities that were not performed. The Attempt Order column tracks the chronological sequence of genuine attempts; add rows as needed.
+> Record entries periodically and honestly based on actual work.
 
 | Date | Attempt Order | What Was Attempted | Brief Result | Next Decision | Commit/Ref |
 |---|---|---:|---|---|---|
