@@ -1,0 +1,17 @@
+{
+  "lama": {
+    "load_seconds": 0.5222097370001393,
+    "device": "cuda",
+    "warmup_seconds": 0.0,
+    "warmup_performed": false,
+    "backend": "torchscript"
+  },
+  "sd": {
+    "load_seconds": 3.3951163979998,
+    "device": "cuda",
+    "warmup_seconds": 0.0,
+    "warmup_performed": false,
+    "dtype": "torch.float16",
+    "variant": "fp16"
+  }
+}

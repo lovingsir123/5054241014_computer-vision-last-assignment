@@ -23,6 +23,7 @@ The experiment uses square masks covering **10%, 25%, and 40%** of the image are
 ├── AI_DECLARATION.md
 ├── run_all.py                                  # CLI: full experiment reproduction
 ├── inpainting_experiment.ipynb                 # Main experiment notebook
+├── inpainting_setup.py                         # Notebook setup/config (loads run_all.py)
 ├── live_demo.ipynb                             # Standalone unseen-input notebook
 ├── survey.ipynb                                # Standalone blind-survey notebook
 ├── scripts/
@@ -43,7 +44,7 @@ The experiment uses square masks covering **10%, 25%, and 40%** of the image are
     └── survey/
 ```
 
-`inpainting_experiment.ipynb` embeds the library and pipeline functions and mirrors `run_all.py`. `live_demo.ipynb` and `survey.ipynb` are standalone workflows outside the experiment core. Cached weights, processed data, predictions, and live-demo outputs are excluded from Git.
+`inpainting_experiment.ipynb` loads `inpainting_setup.py`, which reuses the pipeline in `run_all.py`. `live_demo.ipynb` and `survey.ipynb` are standalone workflows outside the experiment core. Cached weights, processed data, predictions, and live-demo outputs are excluded from Git.
 
 ---
 
@@ -119,7 +120,7 @@ Start Jupyter from the project root:
 jupyter lab
 ```
 
-Open `inpainting_experiment.ipynb`. The **Global Configuration** cell controls stage toggles (`RUN_DATA_PREP`, `RUN_MASKS`, `RUN_INPAINTING`, `RUN_EVALUATION`, `RUN_QUALITATIVE`, `RUN_ABLATION`, `RUN_FAILURE`), method toggles (`RUN_LAMA`, `RUN_SD`), SD parameters, and ablation settings. Sections:
+Open `inpainting_experiment.ipynb`. The notebook loads `inpainting_setup.py`; that file controls stage toggles (`RUN_DATA_PREP`, `RUN_MASKS`, `RUN_INPAINTING`, `RUN_EVALUATION`, `RUN_QUALITATIVE`, `RUN_ABLATION`, `RUN_FAILURE`), method toggles (`RUN_LAMA`, `RUN_SD`), SD parameters, and ablation settings. Sections:
 
 1. Raw data audit and non-destructive preprocessing.
 2. Generation of 10/25/40% square masks, actual-ratio verification, and overlays.

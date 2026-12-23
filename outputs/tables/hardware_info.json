@@ -1,0 +1,29 @@
+{
+  "os": "Linux 6.18.58.1-microsoft-standard-WSL2 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43)",
+  "machine": "x86_64",
+  "python": "3.14.4",
+  "cpu_model": "Intel(R) Core(TM) i7-14700HX",
+  "cpu_count_logical": 28,
+  "ram_gb": 15.47,
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "vram_gb": 8.0,
+      "cuda_capability": "8.9"
+    }
+  ],
+  "cuda_available": true,
+  "versions": {
+    "torch": "2.16.0+cu132",
+    "cuda_runtime": "13.2",
+    "opencv": "5.1.0.95",
+    "diffusers": "0.43.0",
+    "transformers": "5.27.1",
+    "lpips": "0.1.4",
+    "scikit-image": "0.26.0",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "simple-lama-inpainting": "not installed",
+    "huggingface-hub": "2.8.0"
+  }
+}

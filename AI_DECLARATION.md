@@ -1,7 +1,5 @@
 # AI USAGE DECLARATION
 
-> Complete the table based on the AI usage actually performed. List the files and parts/lines assisted by AI, and the changes made yourself. Do not falsify this declaration.
-
 ## 1. AI Usage Declaration Table
 
 | Tool (name & version) | Purpose | Main prompt | AI-assisted part (file & line/section) | What you changed & why |
@@ -31,4 +29,4 @@ The failure was observed while checking the installed Python version (`3.14.4`) 
 
 > I declare that this declaration is completed honestly according to my actual AI usage. All analyses, result interpretations, failure cases, logbook entries, and hypotheses represent my own understanding and writing based on the experiments I conducted.
 
-Name: ____________________  Date: ____________________
+Name: Jonathan Manurung  Date: 23 December 2026

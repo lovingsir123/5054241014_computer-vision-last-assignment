@@ -942,7 +942,10 @@ class LaMaInpainter:
         try:
             import torch
 
-            model = torch.jit.load(str(self.weights_path), map_location=self.device)
+            jit_load = getattr(torch.jit, "load", None)
+            if jit_load is None:
+                from torch.jit._serialization import load as jit_load
+            model = jit_load(str(self.weights_path), map_location=self.device)
             model.eval()
             self.model, self.backend = model, "torchscript"
             self.load_time_seconds = time.perf_counter() - start
@@ -1055,11 +1058,11 @@ class StableDiffusionInpainter:
         base = {"safety_checker": None, "requires_safety_checker": False}
         if self.device.type == "cuda":
             attempts = [
-                {"torch_dtype": dtype, "variant": "fp16"}, {"torch_dtype": dtype},
                 {"dtype": dtype, "variant": "fp16"}, {"dtype": dtype},
+                {"torch_dtype": dtype, "variant": "fp16"}, {"torch_dtype": dtype},
             ]
         else:
-            attempts = [{"torch_dtype": dtype}, {"dtype": dtype}]
+            attempts = [{"dtype": dtype}, {"torch_dtype": dtype}]
         errors: list[str] = []
         for extra in attempts:
             try:
@@ -1325,8 +1328,17 @@ def plot_ablation(
     ]
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.5))
     for ax, (col, ylabel) in zip(axes.flat, specs):
-        if col in data.columns:
-            ax.plot(data[param_col].astype(float), data[col].astype(float), marker="o")
+        mean_col = f"{col}_mean" if f"{col}_mean" in data.columns else col
+        if mean_col in data.columns:
+            x = data[param_col].astype(float)
+            y = data[mean_col].astype(float)
+            std_col = f"{col}_std"
+            if std_col in data.columns:
+                ax.errorbar(
+                    x, y, yerr=data[std_col].astype(float), marker="o", capsize=3
+                )
+            else:
+                ax.plot(x, y, marker="o")
         ax.set_xlabel(param_col)
         ax.set_ylabel(ylabel)
         ax.grid(alpha=0.3)
@@ -1583,10 +1595,19 @@ def run_inpainting(
         logger.warning("There are no cases to run inference on.")
         return list(runtime_map.values())
     for method in methods:
-        todo = [
-            c for c in cases
-            if force_rerun or not prediction_path(method, c["stem"], c["mask_pct"]).exists()
-        ]
+        def _needs_run(case: dict[str, Any], method: str = method) -> bool:
+            if force_rerun:
+                return True
+            if not prediction_path(method, case["stem"], case["mask_pct"]).exists():
+                return True
+            row = runtime_map.get((method, case["stem"], case["mask_pct"]))
+            if not row:
+                return True
+            try:
+                return not math.isfinite(float(row.get("elapsed_seconds", "nan")))
+            except (TypeError, ValueError):
+                return True
+        todo = [c for c in cases if _needs_run(c)]
         logger.info("Method %s: %d cases to run, %d using cache.", method, len(todo), len(cases) - len(todo))
         if not todo:
             continue
@@ -1772,6 +1793,133 @@ def _write_summary_outputs(summary: list[dict[str, Any]], per_image: list[dict[s
             plot_metrics_vs_ratio(pd.DataFrame(summary), FIGURES_DIR / "metrics_vs_ratio.png")
         except Exception as exc:
             logger.warning("Failed to create the metric-versus-ratio plot: %s", exc)
+    _write_statistical_outputs(summary, per_image)
+
+def _median_iqr(values: Sequence[float]) -> tuple[float, float]:
+    arr = np.asarray(list(values), dtype=np.float64)
+    arr = arr[np.isfinite(arr)]
+    if not arr.size:
+        return float("nan"), float("nan")
+    q1, q3 = np.percentile(arr, [25, 75])
+    return float(np.median(arr)), float(q3 - q1)
+
+def _write_statistical_outputs(
+    summary: list[dict[str, Any]], per_image: list[dict[str, Any]]
+) -> None:
+    """Write robust summaries and paired non-parametric tests."""
+    if not per_image:
+        return
+    robust_fields = ["subset", "method", "mask_pct", "n"]
+    for name in SUMMARY_METRICS:
+        robust_fields += [f"{name}_median", f"{name}_iqr"]
+    robust_rows: list[dict[str, Any]] = []
+    for subset in ("all", "personal", "external"):
+        subset_rows = (
+            per_image if subset == "all"
+            else [r for r in per_image if bool(r["is_external"]) == (subset == "external")]
+        )
+        for method in METHODS:
+            for pct in MASK_PERCENTAGES:
+                group = [
+                    r for r in subset_rows
+                    if r["method"] == method and int(r["mask_pct"]) == pct
+                ]
+                if not group:
+                    continue
+                row: dict[str, Any] = {
+                    "subset": subset, "method": method, "mask_pct": pct, "n": len(group)
+                }
+                for name in SUMMARY_METRICS:
+                    med, iqr = _median_iqr([float(r[name]) for r in group])
+                    row[f"{name}_median"], row[f"{name}_iqr"] = med, iqr
+                robust_rows.append(row)
+    _write_csv(TABLES_DIR / "robust_summary.csv", robust_rows, robust_fields)
+
+    test_rows: list[dict[str, Any]] = []
+    try:
+        from itertools import combinations
+
+        from scipy import stats as sp_stats
+    except Exception as exc:
+        logger.warning("SciPy is unavailable; statistical tests were skipped (%s).", exc)
+        _write_csv(TABLES_DIR / "statistical_tests.csv", test_rows, [
+            "mask_pct", "metric", "test", "group_a", "group_b", "n",
+            "statistic", "p_value", "p_value_holm", "significant_0_05",
+        ])
+        return
+    for pct in MASK_PERCENTAGES:
+        sub = [r for r in per_image if int(r["mask_pct"]) == pct]
+        for metric in ("psnr_mask", "ssim_mask", "lpips_mask"):
+            piv: dict[str, dict[str, float]] = {}
+            for r in sub:
+                try:
+                    piv.setdefault(str(r["stem"]), {})[str(r["method"])] = float(r[metric])
+                except (TypeError, ValueError):
+                    continue
+            methods_present = [
+                m for m in METHODS
+                if sum(1 for vals in piv.values() if m in vals and np.isfinite(vals[m])) >= 3
+            ]
+            if len(methods_present) < 2:
+                continue
+            stems = sorted(
+                s for s, vals in piv.items()
+                if all(m in vals and np.isfinite(vals[m]) for m in methods_present)
+            )
+            arrays = [np.asarray([piv[s][m] for s in stems], dtype=np.float64) for m in methods_present]
+            n = len(stems)
+            if n < 3:
+                continue
+            if len(methods_present) >= 3:
+                try:
+                    stat, pv = sp_stats.friedmanchisquare(*arrays)
+                    test_rows.append({
+                        "mask_pct": pct, "metric": metric, "test": "friedman",
+                        "group_a": ",".join(methods_present), "group_b": "-", "n": n,
+                        "statistic": float(stat), "p_value": float(pv),
+                        "p_value_holm": float(pv), "significant_0_05": bool(pv < 0.05),
+                    })
+                except Exception as exc:
+                    logger.warning("Friedman test failed for %s at %d%%: %s", metric, pct, exc)
+            pairs = list(combinations(range(len(methods_present)), 2))
+            raw_pairs: list[dict[str, Any]] = []
+            pvals: list[float] = []
+            for i, j in pairs:
+                diffs = arrays[i] - arrays[j]
+                if np.allclose(diffs, 0.0):
+                    stat, pv = 0.0, 1.0
+                else:
+                    try:
+                        res = sp_stats.wilcoxon(arrays[i], arrays[j], alternative="two-sided")
+                        stat, pv = float(res.statistic), float(res.pvalue)
+                    except Exception as exc:
+                        logger.warning(
+                            "Wilcoxon test failed for %s %s vs %s at %d%%: %s",
+                            metric, methods_present[i], methods_present[j], pct, exc,
+                        )
+                        continue
+                pvals.append(float(pv))
+                raw_pairs.append({
+                    "mask_pct": pct, "metric": metric, "test": "wilcoxon_signed_rank",
+                    "group_a": methods_present[i], "group_b": methods_present[j], "n": n,
+                    "statistic": stat, "p_value": float(pv),
+                })
+            adjusted: list[float] = [1.0] * len(pvals)
+            running = 0.0
+            order = np.argsort(pvals)
+            m = len(pvals)
+            for rank, idx in enumerate(order):
+                running = max(running, min(1.0, (m - rank) * pvals[idx]))
+                adjusted[idx] = running
+            for row, pv_holm in zip(raw_pairs, adjusted):
+                row["p_value_holm"] = float(pv_holm)
+                row["significant_0_05"] = bool(pv_holm < 0.05)
+                test_rows.append(row)
+    test_fields = [
+        "mask_pct", "metric", "test", "group_a", "group_b", "n",
+        "statistic", "p_value", "p_value_holm", "significant_0_05",
+    ]
+    _write_csv(TABLES_DIR / "statistical_tests.csv", test_rows, test_fields)
 
 def generate_qualitative_outputs(
     rows: list[dict[str, str]], mask_records: list[dict[str, Any]],

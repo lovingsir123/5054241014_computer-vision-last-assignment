@@ -4,21 +4,13 @@
 
 | Date | Attempt Order | What Was Attempted | Brief Result | Next Decision | Commit/Ref |
 |---|---|---:|---|---|---|
-| `[TODO: YYYY-MM-DD]` | `1` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `2` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `3` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `4` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `5` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `6` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `7` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `8` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `9` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
-| `[TODO: YYYY-MM-DD]` | `10` | `[TODO]` | `[TODO]` | `[TODO]` | `[TODO]` |
+| `2026-12-23` | `1` | `Inferencing the notebook code` | `Success, but the statistics is not complete yet` | `Fixing the bugs and re-run again` | `d277c85` |
+| `2026-12-23` | `2` | `The statistics after repaired` | `Success for fully` | `Making the powerpoint file` | `[TODO]` |
 
 ## Constraints and Lessons Learned
 
-`[TODO: describe genuine constraints (e.g. version conflicts, missing EXIF, limited VRAM) and how they were addressed]`
+`The AI don't aware about statistics visual bugs, so it need my guide to make sure it is properly working.`
 
 ## Final Reflection
 
-`[TODO: write a brief reflection after all experiments are complete]`
+`The final reflection is AI can't for fully replace human to finish something, it need human assistance to guide it into right way. While not using AI is much slowing down human progress to do something.`

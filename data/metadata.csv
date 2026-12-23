@@ -1,0 +1,11 @@
+filename,is_external,exif_present,camera_model,date_taken,width,height,tag_textured,tag_cuts_structure,mask_anchor,mask_cx_norm,mask_cy_norm,sd_prompt,notes
+IMG_20261223_112700.jpg,False,True,-- --,2026:12:23 14:30:43,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_112715.jpg,False,True,-- --,2026:12:23 14:30:43,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_112718.jpg,False,True,-- --,2026:12:23 14:30:42,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_114008.jpg,False,True,-- --,2026:12:23 14:30:42,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134448.jpg,False,True,-- --,2026:12:23 14:30:42,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134528.jpg,False,True,-- --,2026:12:23 14:30:42,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134550.jpg,False,True,-- --,2026:12:23 14:30:42,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134607.jpg,False,True,-- --,2026:12:23 14:30:41,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134619.jpg,False,True,-- --,2026:12:23 14:30:41,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
+IMG_20261223_134654.jpg,False,True,-- --,2026:12:23 14:30:41,3060,3060,False,False,center,,,"photograph of a natural seamless background scene, consistent lighting and texture, high quality",
