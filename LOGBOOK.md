@@ -4,8 +4,8 @@
 
 | Date | Attempt Order | What Was Attempted | Brief Result | Next Decision | Commit/Ref |
 |---|---|---:|---|---|---|
-| `2026-12-23` | `1` | `Inferencing the notebook code` | `Success, but the statistics is not complete yet` | `Fixing the bugs and re-run again` | `d277c85` |
-| `2026-12-23` | `2` | `The statistics after repaired` | `Success for fully` | `Making the powerpoint file` | `[TODO]` |
+| `2026-12-23` | `1` | `Inferencing the notebook code` | `Success, but the statistics is not complete yet` | `Fixing the bugs and re-run again` | `d277c854f6f8cd3c7988c8d00e0451002373272a` |
+| `2026-12-23` | `2` | `The statistics after repaired` | `Success for fully` | `Making the powerpoint file` | `3a59b436791710f41c4ac4e2b1dd82aeb879fd4b` |
 
 ## Constraints and Lessons Learned
 
