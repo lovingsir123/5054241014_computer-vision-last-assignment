@@ -1,18 +1,51 @@
 # Image Inpainting Experiment
 
+**Jonathan Anderson Manurung** · NRP **5054241014**  
+EA234503 Visi Komputer — Departemen Teknik Informatika, Institut Teknologi Sepuluh Nopember  
+Repository: <https://github.com/lovingsir123/5054241014_computer-vision-last-assignment>
+
 Self-contained implementation and evaluation of three image-inpainting methods:
 
 - **Telea** (`cv2.inpaint`, `cv2.INPAINT_TELEA`)
 - **LaMa** (`big-lama`, pretrained)
 - **Stable Diffusion Inpainting** (`stable-diffusion-v1-5/stable-diffusion-inpainting`)
 
-The experiment uses square masks covering **10%, 25%, and 40%** of the image area. The same modules power both the executable pipeline and the experiment notebook.
+The experiment uses square masks covering **10%, 25%, and 40%** of the image area on 10 personal photos. The same modules power both the executable pipeline and the experiment notebook.
 
 > `data/raw/` is read-only. Do not modify original photos or place synthetic/generated images in `data/raw/`.
 
 ---
 
-## 1. Project Structure
+## 1. Results at a Glance
+
+Masked metrics are averaged over n = 10 photos (`outputs/tables/quantitative_summary.csv`):
+
+| Method | Mask % | Masked PSNR (dB) | Masked SSIM | Masked LPIPS | Runtime (s) |
+|---|---:|---:|---:|---:|---:|
+| Telea | 10 | 17.26 ± 3.37 | 0.621 ± 0.135 | 0.631 ± 0.103 | 0.08 ± 0.02 |
+| Telea | 25 | 14.94 ± 1.97 | 0.608 ± 0.137 | 0.690 ± 0.125 | 0.18 ± 0.00 |
+| Telea | 40 | 14.13 ± 2.81 | 0.621 ± 0.149 | 0.705 ± 0.140 | 0.28 ± 0.00 |
+| LaMa | 10 | 21.22 ± 5.78 | 0.634 ± 0.177 | 0.447 ± 0.167 | 0.22 ± 0.19 |
+| LaMa | 25 | 17.80 ± 3.43 | 0.594 ± 0.190 | 0.526 ± 0.155 | 0.22 ± 0.21 |
+| LaMa | 40 | 15.64 ± 2.57 | 0.601 ± 0.177 | 0.541 ± 0.111 | 0.16 ± 0.00 |
+| SD Inpainting | 10 | 19.23 ± 5.46 | 0.567 ± 0.189 | 0.415 ± 0.127 | 3.88 ± 0.13 |
+| SD Inpainting | 25 | 17.31 ± 4.90 | 0.539 ± 0.201 | 0.500 ± 0.168 | 3.86 ± 0.09 |
+| SD Inpainting | 40 | 15.24 ± 2.44 | 0.513 ± 0.182 | 0.554 ± 0.101 | 3.91 ± 0.12 |
+
+Key findings:
+
+- **PSNR (masked):** LaMa is best at all ratios (21.22 / 17.80 / 15.64 dB); Telea is weakest (17.26 / 14.94 / 14.13 dB).
+- **LPIPS (masked):** SD is best at 10% (0.415) and 25% (0.500); LaMa is best at 40% (0.541); Telea is worst at all ratios (0.631 / 0.690 / 0.705).
+- **SSIM (masked):** mixed — LaMa best at 10% (0.634), Telea best at 25% (0.608) and 40% (0.621), SD lowest at all ratios.
+- **Runtime:** Telea 0.08–0.28 s; LaMa median ≈0.16 s (mean skewed by cold-start outlier); SD 3.86–3.91 s per image.
+- **Statistics:** Friedman test is significant for PSNR/LPIPS at all ratios and SSIM at 10%/40%; SSIM at 25% p = 0.0608 (n = 10; `outputs/tables/statistical_tests.csv`).
+- **Ablation:** Larger Telea radius improves PSNR/SSIM but worsens LPIPS and increases runtime; SD quality plateaus around 15–25 steps.
+
+Detailed hypothesis comparison is in `HYPOTHESIS.md` §4.
+
+---
+
+## 2. Project Structure
 
 ```text
 .
@@ -37,20 +70,25 @@ The experiment uses square masks covering **10%, 25%, and 40%** of the image are
 │   └── unseen_demo/                            # Optional unseen-input examples
 ├── weights/                                    # Local model cache (Git-ignored)
 └── outputs/
-    ├── predictions/
-    ├── tables/
-    ├── figures/
-    ├── ablation/
-    └── survey/
+    ├── predictions/                            # Cached inpainted images
+    ├── tables/                                 # Metrics, hardware and statistical tests
+    ├── figures/                                # Grids, zooms, audit and failure cases
+    └── ablation/                               # Radius/steps ablation CSV and plots
 ```
 
-`inpainting_experiment.ipynb` loads `inpainting_setup.py`, which reuses the pipeline in `run_all.py`. `live_demo.ipynb` and `survey.ipynb` are standalone workflows outside the experiment core. Cached weights, processed data, predictions, and live-demo outputs are excluded from Git.
+`inpainting_experiment.ipynb` loads `inpainting_setup.py`, which reuses the pipeline in `run_all.py`. `live_demo.ipynb` and `survey.ipynb` are standalone workflows outside the experiment core. Cached weights, processed data, predictions, and live-demo outputs are excluded from Git; CSV/Markdown tables, ablation results, and figures are commit-able.
 
 ---
 
-## 2. Environment Setup
+## 3. Environment Setup
 
-Python **3.10–3.12** is recommended.
+The reference experiment was executed on:
+
+- Python **3.14.4**, PyTorch **2.16.0+cu132**, CUDA runtime **13.2**
+- OpenCV **5.1.0.95**, Diffusers **0.43.0**, LPIPS **0.1.4**, scikit-image **0.26.0**
+- NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM), Intel Core i7-14700HX (28 logical CPUs), 15.47 GB RAM (`outputs/tables/hardware_info.json`)
+
+Python 3.10–3.12 is also supported, with optional `simple-lama-inpainting`.
 
 ```bash
 python3.12 -m venv .venv
@@ -89,11 +127,11 @@ python run_all.py --download-models --sd-only
 
 - LaMa uses `simple-lama-inpainting` when installed and compatible, otherwise falls back automatically to `weights/big-lama.pt` (TorchScript). On Python 3.14, `simple-lama-inpainting` is omitted from `requirements.txt` because its package metadata generation fails; use the TorchScript fallback via `scripts/download_models.py --lama-only`. On Python 3.10–3.12, `pip install simple-lama-inpainting>=0.1.2` can be attempted.
 - SD Inpainting loads `stable-diffusion-v1-5/stable-diffusion-inpainting` through `AutoPipelineForInpainting`. If the repository requires authentication, run `huggingface-cli login` first. Override the model ID with the `SD_INPAINT_MODEL_ID` environment variable if needed.
-- Model weights must not be committed; `weights/` is Git-ignored.
+- Model weights must not be committed; `weights/` is Git-ignored. Model load times in the reference run: LaMa 0.52 s, SD 3.40 s (`outputs/tables/model_load_times.json`).
 
 ---
 
-## 3. Data Preparation
+## 4. Data Preparation
 
 Place original photos directly into `data/raw/` without modifying them.
 
@@ -101,7 +139,7 @@ Place original photos directly into `data/raw/` without modifying them.
 - Filename prefix `ext_` marks external comparison data, reported separately from primary photos.
 - All other supported filenames are treated as primary photos.
 
-After running Section 1 of `inpainting_experiment.ipynb` (or `python run_all.py`), complete the manual annotations in `data/metadata.csv`:
+The current dataset contains 10 personal JPEG photos (EXIF read 10/10, 0 external). After running Section 1 of `inpainting_experiment.ipynb` (or `python run_all.py`), optional manual annotations can be completed in `data/metadata.csv`:
 
 - `tag_textured`: mark strongly textured photos;
 - `tag_cuts_structure`: mark photos whose mask cuts across a structure or object edge;
@@ -112,7 +150,7 @@ Non-destructive working copies are saved to `data/processed/` as lossless PNGs w
 
 ---
 
-## 4. Running the Experiment Notebook
+## 5. Running the Experiment Notebook
 
 Start Jupyter from the project root:
 
@@ -138,9 +176,9 @@ Optional standalone notebooks:
 
 ---
 
-## 5. Running the CLI `run_all.py`
+## 6. Running the CLI `run_all.py`
 
-Full deterministic reproduction:
+Full deterministic reproduction (`SEED = 42`):
 
 ```bash
 python run_all.py
@@ -157,9 +195,18 @@ python run_all.py --force-rerun                               # ignore predictio
 python run_all.py --warmup                                    # one warm-up before inference
 ```
 
+Key outputs:
+
+- `outputs/tables/quantitative_summary.csv` — per-method, per-mask mean ± SD metrics and runtime
+- `outputs/tables/quantitative_per_image.csv` — per-image metrics
+- `outputs/tables/statistical_tests.csv` — Friedman and Holm-corrected Wilcoxon tests
+- `outputs/tables/hardware_info.json`, `model_load_times.json` — environment record
+- `outputs/ablation/ablation_telea.png`, `ablation_sd.png` — ablation curves
+- `outputs/figures/grids/`, `outputs/figures/zooms/`, `outputs/figures/failure_candidates/` — qualitative evidence
+
 ---
 
-## 6. Methodology Notes
+## 7. Methodology Notes
 
 - **Mask convention:** `255` (white) = hole to inpaint; `0` (black) = preserved original pixel.
 - **Mask area:** square side `s = round(sqrt(r * H * W))`; actual ratio is recorded in `outputs/tables/masks.csv`.
